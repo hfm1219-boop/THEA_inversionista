@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thea — Memorando de Inversión · Marzo 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* ============== TOKENS ============== */
+:root{
+  --orange:#FE5A35;
+  --orange-deep:#C9401E;
+  --orange-soft:#FFDCC8;
+  --yellow:#FFF13C;
+  --yellow-soft:#FFF8B5;
+  --cream:#FBF4E4;
+  --cream-dark:#F2E8D1;
+  --brown:#2B1610;
+  --brown-mid:#4A2E20;
+  --muted:#8F7E6D;
+  --divider:#E8DBC0;
+  --serif:'Fraunces', Georgia, serif;
+  --sans:'DM Sans', -apple-system, system-ui, sans-serif;
+  --ease-cine: cubic-bezier(.22,.61,.36,1);
+  --ease-snap: cubic-bezier(.77,0,.175,1);
+}
+
+/* ============== RESET ============== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;overflow-x:hidden}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  font-weight:400;
+  line-height:1.5;
+  color:var(--brown);
+  background:var(--cream);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overscroll-behavior:none;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+
+/* ============== LAYOUT : SCROLL-SNAP DECK ============== */
+#deck{
+  scroll-snap-type: y mandatory;
+  height:100vh;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+}
+.slide{
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  min-height:100vh;
+  width:100%;
+  position:relative;
+  padding:clamp(52px, 7vh, 80px) clamp(24px, 6vw, 96px) clamp(36px, 5vh, 60px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+/* Dense slides: tighter display type to fit within viewport */
+.slide[data-dense="true"] .display{font-size:clamp(38px,5vw,68px)}
+.slide.dark{ background:var(--orange); color:var(--cream) }
+.slide.dark .muted{ color:var(--orange-soft) }
+.slide.light{ background:var(--cream); color:var(--brown) }
+.slide.light .muted{ color:var(--muted) }
+.slide.yellow-bg{ background:var(--yellow); color:var(--brown) }
+.slide.brown-bg{ background:var(--brown); color:var(--cream) }
+.slide.brown-bg .muted{ color:var(--orange-soft) }
+
+/* ============== ATMOSPHERE : BACKGROUNDS ============== */
+.grain{
+  position:absolute;inset:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+.slide.dark .grain,.slide.brown-bg .grain{mix-blend-mode:screen;opacity:.05}
+
+.mesh-1{
+  position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:
+    radial-gradient(60% 50% at 20% 15%, rgba(255,241,60,.35), transparent 60%),
+    radial-gradient(50% 40% at 85% 80%, rgba(201,64,30,.45), transparent 65%),
+    radial-gradient(40% 35% at 55% 50%, rgba(255,220,200,.25), transparent 70%);
+  filter: blur(4px);
+}
+.mesh-cream{
+  position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background:
+    radial-gradient(60% 50% at 90% 10%, rgba(254,90,53,.10), transparent 60%),
+    radial-gradient(45% 40% at 15% 85%, rgba(255,241,60,.12), transparent 65%);
+}
+
+/* ============== CHROME : TOP BAR + PROGRESS + NAV ============== */
+.chrome{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(20px, 4vw, 40px);
+  pointer-events:none;
+  font-family:var(--sans);
+  font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;
+  color:var(--brown);
+  transition:color .4s var(--ease-cine);
+  mix-blend-mode:difference;
+  color:#fff;
+}
+.chrome .wordmark{display:flex;align-items:baseline;gap:10px}
+.chrome .wordmark b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:inherit}
+.chrome .counter{font-variant-numeric:tabular-nums}
+.chrome .counter em{font-style:normal;color:var(--yellow);font-weight:700}
+
+#progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:60;
+  background:rgba(0,0,0,.08);
+  pointer-events:none;
+}
+#progress-fill{
+  height:100%;background:var(--orange);transform-origin:left center;
+  transform:scaleX(0);transition:transform .25s linear;
+  box-shadow:0 0 12px rgba(254,90,53,.6);
+}
+
+#rail{
+  position:fixed;top:50%;right:24px;transform:translateY(-50%);
+  z-index:50;display:flex;flex-direction:column;gap:10px;
+  mix-blend-mode:difference;
+}
+#rail button{
+  width:22px;height:22px;border-radius:50%;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+#rail button::after{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:#fff;opacity:.4;transition:all .3s var(--ease-cine);
+}
+#rail button[data-active="true"]::after{
+  width:10px;height:10px;opacity:1;background:var(--yellow);
+  box-shadow:0 0 12px rgba(255,241,60,.7);
+}
+#rail button:hover::after{opacity:1;transform:scale(1.3)}
+#rail .rail-label{
+  position:absolute;right:28px;top:50%;transform:translateY(-50%);
+  font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .3s var(--ease-cine);color:#fff;font-weight:500;
+}
+#rail button:hover .rail-label{opacity:1}
+
+.hint{
+  position:fixed;left:24px;bottom:24px;z-index:50;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  opacity:.55;pointer-events:none;mix-blend-mode:difference;color:#fff;
+  display:flex;align-items:center;gap:8px;font-weight:500;
+}
+.hint .keys{display:flex;gap:4px}
+.hint .key{border:1px solid currentColor;padding:2px 6px;border-radius:3px;font-size:9px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.hint svg{animation:bob 2s var(--ease-cine) infinite}
+
+/* ============== COMPONENTS ============== */
+.chapter{
+  display:flex;align-items:center;gap:14px;
+  font-family:var(--sans);font-size:11px;font-weight:500;
+  letter-spacing:.28em;text-transform:uppercase;
+  margin-bottom:auto;
+}
+.chapter .num{color:var(--orange);font-weight:700}
+.slide.dark .chapter .num,.slide.yellow-bg .chapter .num{color:var(--yellow)}
+.slide.brown-bg .chapter .num{color:var(--yellow)}
+.chapter .dot{opacity:.5}
+.chapter .label{color:currentColor}
+
+.footer-stamp{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  font-size:9px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;
+  margin-top:auto;padding-top:32px;
+}
+.slide.dark .footer-stamp,.slide.brown-bg .footer-stamp{color:var(--orange-soft);opacity:.7}
+.slide.yellow-bg .footer-stamp{color:var(--brown);opacity:.55}
+.footer-stamp .page{font-variant-numeric:tabular-nums;font-weight:700}
+
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;font-stretch:100%;letter-spacing:-.02em;line-height:1.02}
+.display{
+  font-family:var(--serif);font-weight:300;
+  font-size:clamp(52px, 8vw, 120px);
+  line-height:.92;letter-spacing:-.035em;
+}
+.display em{font-style:italic;font-weight:300;color:var(--orange)}
+.slide.dark .display em,.slide.brown-bg .display em{color:var(--yellow)}
+.slide.yellow-bg .display em{color:var(--orange-deep)}
+
+.subtitle{
+  font-family:var(--sans);font-weight:400;
+  font-size:clamp(15px,1.2vw,18px);line-height:1.55;max-width:52ch;
+  color:var(--brown-mid);
+}
+.slide.dark .subtitle,.slide.brown-bg .subtitle{color:var(--orange-soft)}
+.slide.yellow-bg .subtitle{color:var(--brown-mid)}
+
+.eyebrow{
+  font-family:var(--sans);font-weight:700;
+  font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--orange);
+}
+.slide.dark .eyebrow,.slide.brown-bg .eyebrow{color:var(--yellow)}
+.slide.yellow-bg .eyebrow{color:var(--orange-deep)}
+
+.divider{height:1px;background:currentColor;opacity:.15;margin:24px 0}
+
+/* ============== REVEAL ANIMATIONS ============== */
+[data-reveal]{
+  opacity:0;
+  transform:translateY(22px);
+  transition:opacity .9s var(--ease-cine), transform .9s var(--ease-cine);
+  transition-delay:var(--delay,0ms);
+  will-change:opacity,transform;
+}
+[data-reveal="left"]{transform:translateX(-24px)}
+[data-reveal="right"]{transform:translateX(24px)}
+[data-reveal="scale"]{transform:scale(.94);transform-origin:left bottom}
+[data-reveal="blur"]{filter:blur(10px)}
+.in-view [data-reveal]{opacity:1;transform:none;filter:none}
+
+[data-split]{display:inline-block;overflow:hidden;line-height:inherit}
+[data-split] span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease-cine);transition-delay:var(--delay,0ms)}
+.in-view [data-split] span{transform:translateY(0)}
+
+.numeric-count{font-variant-numeric:tabular-nums;display:inline-block}
+
+/* ============== SLIDE 1 : COVER ============== */
+.cover{
+  display:grid;grid-template-rows:auto 1fr auto;gap:0;
+  position:relative;
+}
+.cover .logo-wrap{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.cover .logo-wrap img{
+  width:clamp(320px, 55vw, 820px);height:auto;
+  filter:drop-shadow(0 30px 80px rgba(0,0,0,.25));
+  animation:logo-in 1.6s var(--ease-cine) .2s both;
+}
+@keyframes logo-in{
+  from{opacity:0;transform:scale(.88) translateY(18px);filter:drop-shadow(0 0 0 rgba(0,0,0,0)) blur(14px)}
+  to{opacity:1;transform:scale(1) translateY(0);filter:drop-shadow(0 30px 80px rgba(0,0,0,.25)) blur(0)}
+}
+.cover .meta-top{display:flex;justify-content:space-between;align-items:center;z-index:2;font-size:10px;letter-spacing:.28em;text-transform:uppercase;font-weight:500;color:var(--yellow)}
+.cover .meta-bottom{display:flex;justify-content:space-between;align-items:flex-end;z-index:2}
+.cover .meta-title{max-width:34ch}
+.cover .meta-title .eyebrow{color:var(--yellow);font-size:10px}
+.cover .meta-title h2{font-family:var(--serif);font-weight:300;font-size:clamp(22px,2.3vw,34px);line-height:1.1;color:var(--cream);margin-top:10px}
+.cover .meta-title h2 em{color:var(--yellow);font-weight:400}
+.cover .meta-confidential{text-align:right;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--orange-soft);font-weight:500}
+.cover .meta-confidential strong{color:var(--yellow);display:block;font-weight:700;margin-bottom:6px;letter-spacing:.24em}
+
+/* ============== SLIDE 2 : LA TESIS ============== */
+.tesis-grid{
+  display:grid;grid-template-columns:minmax(auto,1fr) minmax(auto,1fr);
+  gap:clamp(36px,5vw,96px);align-items:center;flex:1;
+}
+.tesis-lead{display:flex;flex-direction:column;gap:24px}
+.tesis-lead .display strong{color:var(--orange);font-weight:300;font-style:italic}
+.tesis-right{display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--divider);padding-left:clamp(24px,3vw,48px)}
+.tesis-right ul{list-style:none;display:flex;flex-direction:column;gap:18px}
+.tesis-right li{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:baseline;font-size:clamp(15px,1.15vw,18px);line-height:1.5}
+.tesis-right li::before{content:"";width:24px;height:1px;background:var(--orange);margin-top:12px}
+
+/* ============== SLIDE 3 : LOS PILARES ============== */
+.pilares{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(32px,4vw,64px);
+  flex:1;align-content:center;padding:32px 0;
+}
+.pilar{
+  display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;
+}
+.pilar .roman{
+  font-family:var(--serif);font-weight:300;font-style:italic;
+  font-size:clamp(60px,6vw,88px);line-height:.9;color:var(--orange);
+  letter-spacing:-.03em;
+}
+.pilar .body h3{
+  font-family:var(--serif);font-weight:500;font-size:clamp(22px,1.8vw,26px);
+  margin-bottom:10px;letter-spacing:-.015em;
+}
+.pilar .body p{font-size:14px;line-height:1.55;color:var(--brown-mid);max-width:38ch}
+
+/* ============== SLIDE 4 : POSICIONAMIENTO ============== */
+.posicion{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px);flex:1;align-items:center}
+.posicion-left{display:flex;flex-direction:column;gap:24px}
+.posicion-left .display em{font-style:italic;color:var(--yellow)}
+.posicion-right{display:flex;flex-direction:column;gap:28px;border-left:1px solid rgba(255,241,60,.3);padding-left:clamp(24px,3vw,48px)}
+.posicion-card .eyebrow{color:var(--yellow);margin-bottom:8px;display:block}
+.posicion-card p{font-size:15px;line-height:1.55;color:var(--cream);max-width:42ch}
+
+/* ============== SLIDE 5 : MERCADO ============== */
+.mercado{display:flex;flex-direction:column;gap:clamp(24px,3vh,40px);flex:1}
+.mercado-head{display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:end}
+.mercado-head small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.mercados-row{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,32px)}
+.mercado-card{
+  background:var(--cream-dark);border-radius:2px;padding:clamp(20px,2vw,28px);
+  display:flex;flex-direction:column;gap:12px;min-height:0;
+  border-top:3px solid var(--orange);
+  position:relative;overflow:hidden;
+}
+.mercado-card .tag{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);font-weight:700}
+.mercado-card h4{font-family:var(--serif);font-weight:400;font-size:clamp(18px,1.4vw,22px)}
+.mercado-card .big{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.6vw,36px);color:var(--brown);letter-spacing:-.02em;line-height:1}
+.mercado-card .sub{font-size:12px;color:var(--muted);margin-top:-4px}
+.mercado-card p{font-size:12.5px;line-height:1.5;color:var(--brown-mid)}
+.capture{
+  margin-top:auto;padding-top:12px;border-top:1px solid var(--divider);
+  display:flex;align-items:baseline;gap:10px;justify-content:space-between;
+}
+.capture .c-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange-deep);font-weight:700}
+.capture .c-value{font-family:var(--serif);font-weight:500;font-size:clamp(20px,1.8vw,26px);color:var(--orange)}
+
+.benchmarks{
+  display:grid;grid-template-columns:auto 1fr 1fr;gap:24px;align-items:center;
+  padding-top:16px;border-top:1px solid var(--divider);
+}
+.benchmarks .b-title{display:flex;flex-direction:column;gap:4px}
+.benchmarks .b-title .eyebrow{color:var(--muted);font-size:10px}
+.benchmarks .b-title small{font-size:11px;color:var(--muted);max-width:22ch;line-height:1.3}
+.benchmark{display:flex;flex-direction:column;gap:4px}
+.benchmark h5{font-family:var(--serif);font-weight:400;font-size:16px;color:var(--brown)}
+.benchmark .big{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.4vw,32px);color:var(--orange-deep);letter-spacing:-.02em;line-height:1}
+.benchmark small{font-size:11px;color:var(--muted)}
+
+/* ============== SLIDE 6 : GEOGRAFÍA ============== */
+.geo-head{display:flex;flex-direction:column;gap:24px;max-width:58ch;margin-bottom:clamp(24px,4vh,48px)}
+.geo-split{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1}
+.geo-block{padding:clamp(24px,3vw,48px);display:flex;flex-direction:column;gap:18px;justify-content:center}
+.geo-block.cultural{background:var(--brown);color:var(--cream)}
+.geo-block.comercial{background:var(--yellow);color:var(--brown);position:relative;overflow:hidden}
+.geo-block .roman{font-family:var(--serif);font-weight:300;font-style:italic;font-size:clamp(72px,7vw,120px);line-height:.85;letter-spacing:-.03em}
+.geo-block.cultural .roman{color:var(--yellow)}
+.geo-block.comercial .roman{color:var(--orange)}
+.geo-block h3{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+.geo-block.cultural h3{color:var(--yellow)}
+.geo-block.comercial h3{color:var(--orange)}
+.geo-block p{font-size:15px;line-height:1.5;max-width:36ch}
+.geo-block.cultural p{color:var(--orange-soft)}
+.geo-block.comercial p{color:var(--brown)}
+
+/* ============== SLIDE 7 : ARQUITECTURA ============== */
+.arq-head{display:flex;flex-direction:column;gap:20px;max-width:60ch;margin-bottom:clamp(24px,4vh,40px)}
+.arq-timeline{
+  display:grid;grid-template-columns:1fr auto 1fr auto 1fr;
+  gap:0;align-items:stretch;flex:1;margin:clamp(24px,3vh,40px) 0;
+}
+.arq-step{
+  background:var(--cream);padding:clamp(20px,2.5vw,32px);
+  display:flex;flex-direction:column;gap:12px;
+  border-left:2px solid var(--yellow);min-width:0;
+}
+.arq-step .phase{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--brown-mid);font-weight:700}
+.arq-step .num{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.2vw,42px);color:var(--brown);line-height:1;letter-spacing:-.03em}
+.arq-step h4{font-family:var(--serif);font-weight:500;font-size:clamp(20px,1.6vw,26px);color:var(--brown)}
+.arq-step p{font-size:12.5px;line-height:1.45;color:var(--brown-mid)}
+.arq-arrow{
+  align-self:center;color:var(--yellow);font-size:28px;
+  font-family:var(--serif);font-weight:300;padding:0 8px;
+}
+.arq-flank{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,48px);padding-top:32px;border-top:1px solid rgba(255,241,60,.2)}
+.arq-flank div{display:flex;flex-direction:column;gap:10px}
+.arq-flank .eyebrow{color:var(--yellow)}
+.arq-flank p{font-size:13.5px;line-height:1.5;color:var(--cream);max-width:50ch}
+.arq-footnote{font-size:11px;color:var(--orange-soft);font-style:italic;margin-top:18px;letter-spacing:.01em}
+
+/* ============== SLIDE 8 : ECOSISTEMA ============== */
+.eco{display:grid;grid-template-columns:1fr;gap:clamp(24px,3vh,36px);flex:1;align-content:start;padding-top:8px}
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.eco-card{padding:clamp(22px,2.5vw,32px);background:var(--cream-dark);border-radius:2px;display:flex;flex-direction:column;gap:12px;border-top:3px solid var(--orange)}
+.eco-card h4{font-family:var(--serif);font-weight:500;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.015em}
+.eco-card p{font-size:13.5px;line-height:1.5;color:var(--brown-mid)}
+.eco-base{
+  background:var(--brown);color:var(--cream);padding:clamp(24px,3vw,40px);
+  display:grid;grid-template-columns:2fr 3fr;gap:clamp(24px,3vw,48px);align-items:center;
+  border-radius:2px;border-left:4px solid var(--yellow);
+}
+.eco-base .e-lead .eyebrow{color:var(--yellow);margin-bottom:8px;display:block}
+.eco-base .e-lead h4{font-family:var(--serif);font-weight:400;font-size:clamp(22px,2vw,28px);color:var(--cream);margin-bottom:8px;letter-spacing:-.015em}
+.eco-base .e-lead p{font-size:13px;color:var(--orange-soft);max-width:32ch;line-height:1.5}
+.eco-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.eco-spec{display:flex;flex-direction:column;gap:4px;padding-left:12px;border-left:1px solid rgba(255,241,60,.3)}
+.eco-spec .label{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--yellow);font-weight:700}
+.eco-spec .value{font-family:var(--serif);font-weight:400;font-size:clamp(14px,1.1vw,17px);color:var(--cream);letter-spacing:-.01em}
+
+/* ============== SLIDE 9 : EL ARTISTA ============== */
+.art-head{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(32px,5vw,80px);align-items:end;margin-bottom:clamp(24px,4vh,48px)}
+.art-role{display:flex;align-items:baseline;gap:24px;margin-top:16px}
+.art-role .r-label{font-family:var(--serif);font-weight:300;font-size:clamp(32px,3vw,42px);font-style:italic;letter-spacing:-.02em;line-height:1}
+.art-role .r-pct{font-family:var(--serif);font-weight:700;font-size:clamp(42px,4.5vw,64px);color:var(--orange);letter-spacing:-.03em;line-height:1}
+.art-attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.5vw,40px);padding-top:32px;border-top:1px solid var(--divider)}
+.art-attr{display:flex;flex-direction:column;gap:10px}
+.art-attr .label{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--orange);font-weight:700}
+.art-attr h4{font-family:var(--serif);font-weight:500;font-size:clamp(17px,1.3vw,20px);letter-spacing:-.01em}
+.art-attr p{font-size:13.5px;line-height:1.5;color:var(--brown-mid)}
+
+/* ============== SLIDE 10 : CAP TABLE ============== */
+.cap-head{display:flex;flex-direction:column;gap:16px;max-width:62ch;margin-bottom:clamp(24px,4vh,40px)}
+.cap-bar{
+  height:clamp(100px,14vh,140px);display:grid;
+  grid-template-columns:25fr 50fr 10fr 15fr;
+  border-radius:2px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(43,22,16,.15);
+  margin:24px 0;
+}
+.cap-seg{position:relative;display:flex;flex-direction:column;justify-content:center;padding:16px 18px;color:var(--cream);overflow:hidden}
+.cap-seg .pct{font-family:var(--serif);font-weight:700;font-size:clamp(32px,3.5vw,48px);line-height:1;letter-spacing:-.03em}
+.cap-seg .name{font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;margin-top:8px}
+.cap-seg:nth-child(1){background:var(--orange);color:var(--cream)}
+.cap-seg:nth-child(2){background:var(--yellow);color:var(--brown)}
+.cap-seg:nth-child(2) .pct{color:var(--brown)}
+.cap-seg:nth-child(3){background:var(--orange-deep);color:var(--cream)}
+.cap-seg:nth-child(4){background:var(--cream-dark);color:var(--brown);border:2px dashed var(--orange-deep)}
+.cap-seg:nth-child(4) .pct{color:var(--orange-deep)}
+.cap-seg:nth-child(4) .name{color:var(--orange-deep)}
+.cap-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.cap-legend > div{display:flex;gap:10px;align-items:start;padding-top:14px;border-top:2px solid}
+.cap-legend > div:nth-child(1){border-color:var(--orange)}
+.cap-legend > div:nth-child(2){border-color:var(--yellow)}
+.cap-legend > div:nth-child(3){border-color:var(--orange-deep)}
+.cap-legend > div:nth-child(4){border-color:var(--orange-deep);border-style:dashed}
+.cap-legend p{font-size:12px;line-height:1.45;color:var(--brown-mid)}
+.cap-legend strong{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--brown);margin-bottom:4px}
+.cap-note{
+  margin-top:clamp(24px,3vh,36px);padding-top:20px;border-top:1px solid var(--divider);
+  display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;
+}
+.cap-note .eyebrow{color:var(--orange);white-space:nowrap}
+.cap-note p{font-size:13.5px;line-height:1.55;color:var(--brown-mid);max-width:64ch}
+
+/* ============== SLIDE 11 : VALORACIÓN ============== */
+.val{display:flex;flex-direction:column;flex:1;justify-content:center;position:relative;z-index:2}
+.val-head{display:flex;flex-direction:column;gap:8px;margin-bottom:clamp(16px,2vh,24px)}
+.val-hero{
+  font-family:var(--serif);font-weight:200;
+  font-size:clamp(80px,12vw,180px);line-height:.88;letter-spacing:-.05em;
+  color:var(--yellow);margin:clamp(8px,2vh,16px) 0;
+  display:flex;align-items:flex-start;gap:.12em;
+}
+.val-hero .usd{font-size:.35em;letter-spacing:.02em;font-weight:300;padding-top:.4em;color:var(--orange-soft)}
+.val-hero .numeric-count{line-height:.88}
+.val-hero .sup{font-size:.35em;font-weight:500;padding-top:.4em;letter-spacing:-.02em}
+.val-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:clamp(20px,3vh,32px) 0;max-width:720px}
+.val-step{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:2px solid var(--yellow)}
+.val-step.last{border-color:var(--cream)}
+.val-step .n{font-family:var(--serif);font-weight:700;font-size:22px;color:var(--yellow);letter-spacing:-.02em}
+.val-step.last .n{color:var(--cream)}
+.val-step .t{font-family:var(--serif);font-weight:400;font-size:clamp(16px,1.3vw,20px);color:var(--cream)}
+.val-body{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:960px}
+.val-body p{font-size:13.5px;line-height:1.6;color:var(--orange-soft)}
+.val-body p em{color:var(--yellow);font-style:normal}
+
+/* ============== SLIDE 12 : VALOR POR PUNTO ============== */
+.vpp-hero{
+  display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(40px,6vw,100px);
+  flex:1;align-items:center;
+}
+.vpp-big{font-family:var(--serif);font-weight:200;font-size:clamp(80px,11vw,170px);line-height:.88;letter-spacing:-.05em;color:var(--orange);display:flex;align-items:flex-start;gap:.08em}
+.vpp-big .usd{font-size:.38em;font-weight:300;padding-top:.4em;color:var(--orange-deep)}
+.vpp-big .numeric-count{line-height:.88}
+.vpp-big .k{font-size:.45em;font-weight:500;padding-top:.4em;color:var(--orange-deep)}
+.vpp-lead .eyebrow{color:var(--orange);margin-bottom:14px;display:block}
+.vpp-lead p{font-size:14px;line-height:1.55;color:var(--brown-mid);max-width:36ch}
+.vpp-right{display:flex;flex-direction:column;gap:16px}
+.vpp-right > small{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.vpp-example{
+  display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--divider);
+}
+.vpp-example:last-child{border-bottom:0}
+.vpp-example .pct{font-family:var(--serif);font-weight:700;font-size:clamp(36px,3.5vw,48px);color:var(--orange);letter-spacing:-.03em;line-height:1;min-width:80px}
+.vpp-example .eq{font-family:var(--serif);font-weight:300;font-style:italic;font-size:22px;color:var(--muted)}
+.vpp-example .val{font-family:var(--serif);font-weight:500;font-size:clamp(24px,2vw,30px);color:var(--brown);letter-spacing:-.02em;text-align:right}
+
+
+/* ============== SLIDE 13 : GRACIAS (CLOSING BOOKEND) ============== */
+.gracias{
+  display:grid;grid-template-rows:auto 1fr auto;gap:0;
+  align-items:center;justify-items:center;text-align:center;
+  position:relative;
+}
+.gracias .meta-top{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;z-index:2;
+  font-size:10px;letter-spacing:.28em;text-transform:uppercase;
+  font-weight:500;color:var(--yellow);
+}
+.gracias .hero{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:24px;width:100%;z-index:2;
+}
+.gracias .hero h1{
+  font-family:var(--serif);font-weight:300;font-style:italic;
+  font-size:clamp(120px,18vw,280px);line-height:.9;letter-spacing:-.045em;
+  color:var(--yellow);
+  text-shadow:0 30px 80px rgba(0,0,0,.18);
+}
+.gracias .hero .tag{
+  font-family:var(--sans);font-size:11px;font-weight:500;
+  letter-spacing:.28em;text-transform:uppercase;color:var(--orange-soft);
+  opacity:.85;
+}
+.gracias .signoff{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  width:100%;z-index:2;gap:24px;
+}
+.gracias .signoff .brandmark{
+  display:flex;align-items:center;gap:12px;
+}
+.gracias .signoff img{
+  width:clamp(80px,8vw,110px);height:auto;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.12));
+}
+.gracias .signoff .meta-closing{
+  text-align:right;font-size:9px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--orange-soft);font-weight:500;line-height:1.6;
+}
+.gracias .signoff .meta-closing strong{color:var(--yellow);display:block;font-weight:700;margin-bottom:4px;letter-spacing:.24em}
+
+/* Entrance animation for gracias */
+.gracias.in-view .hero h1{animation:gracias-in 1.4s var(--ease-cine) .15s both}
+.gracias.in-view .hero .tag{animation:fade-up 1s var(--ease-cine) .65s both}
+.gracias.in-view .signoff{animation:fade-up 1s var(--ease-cine) .85s both}
+@keyframes gracias-in{
+  from{opacity:0;transform:scale(.92) translateY(20px);filter:blur(12px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+@keyframes fade-up{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+@media (max-width:960px){
+  .gracias .hero h1{font-size:clamp(80px,22vw,160px)}
+  .gracias .signoff{flex-direction:column;align-items:flex-start;gap:16px}
+  .gracias .signoff .meta-closing{text-align:left}
+}
+
+/* ============== TABLET / MOBILE ============== */
+@media (max-width:960px){
+  .slide{padding:80px 22px 60px;min-height:100vh}
+  .display{font-size:clamp(40px,10vw,64px)}
+  .tesis-grid,.posicion,.art-head,.vpp-hero,.eco-base,.val-body{grid-template-columns:1fr;gap:24px}
+  .pilares,.cierre-steps,.cap-legend,.eco-specs,.eco-grid,.art-attrs,.val-flow{grid-template-columns:1fr 1fr;gap:20px}
+  .mercados-row{grid-template-columns:1fr}
+  .benchmarks{grid-template-columns:1fr;gap:16px}
+  .geo-split{grid-template-columns:1fr}
+  .arq-timeline{grid-template-columns:1fr;gap:8px}
+  .arq-arrow{transform:rotate(90deg);padding:4px 0;align-self:start;margin-left:24px}
+  .arq-flank{grid-template-columns:1fr}
+  .cap-bar{height:90px}
+  #rail,.hint{display:none}
+  .chrome{padding:12px 18px;font-size:9px}
+}
+@media (max-width:560px){
+  .pilares,.cierre-steps,.cap-legend,.eco-specs,.eco-grid,.art-attrs,.val-flow{grid-template-columns:1fr}
+  .cap-bar{grid-template-columns:1fr;height:auto}
+  .cap-seg{padding:18px}
+  .val-hero{font-size:clamp(60px,20vw,110px)}
+  .vpp-big{font-size:clamp(60px,22vw,120px)}
+}
+
+/* ============== PRINT ============== */
+@media print{
+  #chrome,#rail,#progress,.hint{display:none}
+  #deck{height:auto;overflow:visible;scroll-snap-type:none}
+  .slide{page-break-after:always;min-height:auto;padding:40px}
+  [data-reveal],[data-split] span{opacity:1;transform:none;filter:none}
+}
+
+/* ============== REDUCED MOTION ============== */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  [data-reveal]{opacity:1;transform:none;filter:none}
+  [data-split] span{transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================ CHROME -->
+<div id="progress"><div id="progress-fill"></div></div>
+<header class="chrome">
+  <div class="wordmark"><b>thea</b> <span>memorando de inversión</span></div>
+  <div class="counter"><em id="slide-current">01</em>&nbsp;/&nbsp;<span id="slide-total">13</span></div>
+</header>
+
+<nav id="rail" aria-label="Slide navigation"></nav>
+
+<div class="hint">
+  <svg width="10" height="14" viewBox="0 0 10 14" fill="none"><path d="M5 1v12m0 0L1 9m4 4l4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+  <span>Scroll · Flechas · Espacio</span>
+</div>
+
+<!-- ================================================ DECK -->
+<main id="deck">
+
+  <!-- ───── SLIDE 1 : COVER ───── -->
+  <section class="slide dark cover" data-slide="01" data-chapter="Portada" data-theme="dark">
+    <div class="grain"></div>
+    <div class="mesh-1"></div>
+    <div class="meta-top">
+      <span>Marzo 2026</span>
+      <span>Confidencial</span>
+    </div>
+    <div class="logo-wrap">
+      <img src="data:image/png;base64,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" alt="Thea">
+    </div>
+    <div class="meta-bottom">
+      <div class="meta-title">
+        <span class="eyebrow">Memorando de Inversión</span>
+        <h2>Plataforma de Bebidas RTD <em>y Expansión Cultural</em></h2>
+      </div>
+      <div class="meta-confidential">
+        <strong>Documento</strong>
+        Estrictamente<br>Confidencial
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SLIDE 2 : LA TESIS ───── -->
+  <section class="slide light" data-slide="02" data-chapter="La Tesis" data-theme="light">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms">
+      <span class="num">01</span><span class="dot">·</span><span class="label">La Tesis</span>
+    </div>
+    <div class="tesis-grid">
+      <div class="tesis-lead">
+        <h1 class="display" data-reveal style="--delay:140ms">
+          El <em>proyecto</em>.
+        </h1>
+        <p class="subtitle" data-reveal style="--delay:240ms">
+          No se está planteando un lanzamiento puntual ni una campaña promocional de corto recorrido. Lo que se busca es construir una plataforma empresarial capaz de monetizar marca, distribución, rotación y expansión regional.
+        </p>
+      </div>
+      <div class="tesis-right" data-reveal="right" style="--delay:360ms">
+        <span class="eyebrow">El Foco</span>
+        <ul>
+          <li><span>Entrada estructurada a una categoría RTD validada.</span></li>
+          <li><span>Operación con capacidad de monetizar distribución, rotación y expansión regional.</span></li>
+          <li><span>Base operativa sólida apalancada por un activo cultural de alto alcance.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">02</span></div>
+  </section>
+
+  <!-- ───── SLIDE 3 : LOS PILARES ───── -->
+  <section class="slide light" data-slide="03" data-chapter="Los Pilares" data-theme="light">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">02</span><span class="dot">·</span><span class="label">Los Pilares</span></div>
+    <div style="display:flex;flex-direction:column;gap:16px;margin-top:24px">
+      <h1 class="display" data-reveal style="--delay:140ms">Cuatro pilares de <em>retorno</em> y mitigación.</h1>
+    </div>
+    <div class="pilares">
+      <div class="pilar" data-reveal style="--delay:260ms"><span class="roman">I</span><div class="body"><h3>Demanda estructural</h3><p>La categoría RTD crece sostenidamente por conveniencia y bienestar, capturando ocasiones de consumo diario.</p></div></div>
+      <div class="pilar" data-reveal style="--delay:340ms"><span class="roman">II</span><div class="body"><h3>Ejecución sobre invención</h3><p>Diferenciarse no exige inventar un hábito nuevo, sino ejecutar mejor sobre una lógica que el mercado ya compra.</p></div></div>
+      <div class="pilar" data-reveal style="--delay:420ms"><span class="roman">III</span><div class="body"><h3>Aceleración cultural</h3><p>Un artista de alcance internacional reduce el costo y el tiempo de construcción de marca y apertura comercial.</p></div></div>
+      <div class="pilar" data-reveal style="--delay:500ms"><span class="roman">IV</span><div class="body"><h3>Músculo operativo</h3><p>El riesgo baja al contar con un equipo con infraestructura, canales y experiencia real en bebidas masivas.</p></div></div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">03</span></div>
+  </section>
+
+  <!-- ───── SLIDE 4 : POSICIONAMIENTO ───── -->
+  <section class="slide dark" data-slide="04" data-chapter="Posicionamiento" data-theme="dark">
+    <div class="grain"></div>
+    <div class="mesh-1"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">04</span><span class="dot">·</span><span class="label">Posicionamiento</span></div>
+    <div class="posicion">
+      <div class="posicion-left">
+        <h1 class="display" data-reveal style="--delay:140ms">Acceso <em>masivo</em>,<br>no aspiracional.</h1>
+        <p class="subtitle" data-reveal style="--delay:240ms">Una propuesta que entra en ocasiones de consumo ya existentes. No forzamos un hábito nuevo; penetramos ocasiones de hidratación y consumo diario que el mercado ya compra.</p>
+      </div>
+      <div class="posicion-right">
+        <div class="posicion-card" data-reveal style="--delay:340ms"><span class="eyebrow">El Producto Base</span><p>Té helado clásico. Perfiles de sabor familiares que el mercado ya reconoce. Entrada en terreno masivo: precio correcto, producto fácil de entender, canales de rotación temprana.</p></div>
+        <div class="posicion-card" data-reveal style="--delay:420ms"><span class="eyebrow">La Identidad</span><p>Marca latina, global y accesible. Capacidad real de competir por precio, visibilidad y recordación en anaquel.</p></div>
+        <div class="posicion-card" data-reveal style="--delay:500ms"><span class="eyebrow">La Capa Técnica</span><p>Formulación con probióticos. Se mantiene como upside técnico si márgenes y regulación lo permiten. El caso base es rentable sin depender de este atributo.</p></div>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">04</span></div>
+  </section>
+
+  <!-- ───── SLIDE 5 : MERCADO ───── -->
+  <section class="slide light" data-slide="05" data-chapter="Mercado" data-theme="light" data-dense="true">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">05</span><span class="dot">·</span><span class="label">Mercado</span></div>
+    <div class="mercado">
+      <div class="mercado-head">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <h1 class="display" style="font-size:clamp(36px,4.5vw,64px)" data-reveal>Dimensionamiento y <em>estrategia</em> de mercados.</h1>
+          <span class="eyebrow" data-reveal style="--delay:120ms">Mercados de arranque simultáneo</span>
+        </div>
+        <small data-reveal style="--delay:160ms">Fuente: Euromonitor 2025 · estudio de mercado del proyecto.</small>
+      </div>
+
+      <div class="mercados-row">
+        <div class="mercado-card" data-reveal style="--delay:240ms">
+          <span class="tag">La Base</span>
+          <h4>Colombia</h4>
+          <div class="big">USD $120–180M</div>
+          <div class="sub">38,2M Lts · Euromonitor 2025</div>
+          <p>Categoría en desarrollo. Postobón domina 77,8%. Presión por formatos sin azúcar y expansión de discounters.</p>
+          <div class="capture"><span class="c-label">Captura 5%</span><span class="c-value">$6–9M</span></div>
+        </div>
+        <div class="mercado-card" data-reveal style="--delay:320ms">
+          <span class="tag">El Epicentro Cultural</span>
+          <h4>Puerto Rico</h4>
+          <div class="big">USD $50–65M</div>
+          <div class="sub">18–25M Lts · crecimiento 5–7%</div>
+          <p>Escala comercial manejable y densidad ideal para validación internacional. Proximidad cultural con el artista.</p>
+          <div class="capture"><span class="c-label">Captura 5%</span><span class="c-value">$2,5–3,25M</span></div>
+        </div>
+        <div class="mercado-card" data-reveal style="--delay:400ms">
+          <span class="tag">El Escalamiento</span>
+          <h4>Estados Unidos</h4>
+          <div class="big">USD $13,7B</div>
+          <div class="sub">mercado total RTD</div>
+          <p>Mayor potencial económico. Entrada disciplinada por estados y rutas segmentadas, no cobertura nacional.</p>
+          <div class="capture"><span class="c-label">Captura 1%</span><span class="c-value">$137M</span></div>
+        </div>
+      </div>
+
+      <div class="benchmarks">
+        <div class="b-title" data-reveal style="--delay:500ms">
+          <span class="eyebrow">Benchmarks de Madurez</span>
+          <small>Referencias de escala alcanzable en categorías RTD consolidadas.</small>
+        </div>
+        <div class="benchmark" data-reveal style="--delay:560ms">
+          <h5>España</h5>
+          <div class="big">247,6M Lts</div>
+          <small>Referente europeo · consolidación.</small>
+        </div>
+        <div class="benchmark" data-reveal style="--delay:620ms">
+          <h5>México</h5>
+          <div class="big">302,5M Lts</div>
+          <small>Techo latino · madurez sostenida.</small>
+        </div>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">05</span></div>
+  </section>
+
+  <!-- ───── SLIDE 6 : GEOGRAFÍA ESTRATÉGICA ───── -->
+  <section class="slide light" data-slide="06" data-chapter="Geografía Estratégica" data-theme="light">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">06</span><span class="dot">·</span><span class="label">Geografía Estratégica</span></div>
+    <div class="geo-head">
+      <h1 class="display" data-reveal style="--delay:140ms">Puerto Rico: <em>el</em> epicentro.</h1>
+      <p class="subtitle" data-reveal style="--delay:240ms">No es un apéndice comercial; es el epicentro de validación. Cumple una función cultural por la conexión del artista, pero también debe cumplir una función comercial real.</p>
+    </div>
+    <div class="geo-split">
+      <div class="geo-block cultural" data-reveal="left" style="--delay:360ms">
+        <span class="roman">I</span>
+        <h3>El Peso Cultural</h3>
+        <p>Conexión directa y visceral con la narrativa del artista. Es la fuente de legitimidad indispensable para el despliegue de visibilidad internacional.</p>
+      </div>
+      <div class="geo-block comercial" data-reveal="right" style="--delay:440ms">
+        <span class="roman">II</span>
+        <h3>El Requisito Comercial</h3>
+        <p>Escala real de USD $50–65M (18–25M Lts). Puerto Rico en anaqueles es el primer voto de confianza del mercado. Si no avanza, la tesis internacional pierde su principal vector de coherencia.</p>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">06</span></div>
+  </section>
+
+  <!-- ───── SLIDE 7 : ARQUITECTURA DE LANZAMIENTO ───── -->
+  <section class="slide dark" data-slide="07" data-chapter="Arquitectura de Lanzamiento" data-theme="dark" data-dense="true">
+    <div class="grain"></div>
+    <div class="mesh-1"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">07</span><span class="dot">·</span><span class="label">Arquitectura de Lanzamiento</span></div>
+    <div class="arq-head">
+      <h1 class="display" data-reveal style="--delay:140ms">La regla de los <em>tres</em> mercados.</h1>
+      <p class="subtitle" data-reveal style="--delay:240ms">Colombia y Puerto Rico arrancan la operación. Con ambos mercados activos, se incorpora Estados Unidos de manera disciplinada.</p>
+    </div>
+    <div class="arq-timeline">
+      <div class="arq-step" data-reveal="scale" style="--delay:340ms">
+        <span class="phase">Fase 1</span>
+        <div class="num">01</div>
+        <h4>Colombia</h4>
+        <p>Base productiva. Maquila, empaque y estructura societaria. Canal local masivo como primer anclaje.</p>
+      </div>
+      <span class="arq-arrow" data-reveal style="--delay:380ms">→</span>
+      <div class="arq-step" data-reveal="scale" style="--delay:420ms">
+        <span class="phase">Fase 1</span>
+        <div class="num">02</div>
+        <h4>Puerto Rico</h4>
+        <p>Puente cultural. Visibilidad del artista con su mayor nivel de conversión y legitimidad comercial.</p>
+      </div>
+      <span class="arq-arrow" data-reveal style="--delay:460ms">→</span>
+      <div class="arq-step" data-reveal="scale" style="--delay:500ms">
+        <span class="phase">Fase 2</span>
+        <div class="num">03</div>
+        <h4>Estados Unidos</h4>
+        <p>Escalamiento disciplinado. Entrada gradual por estados y rutas segmentadas de influencia.</p>
+      </div>
+    </div>
+    <div class="arq-flank">
+      <div data-reveal style="--delay:580ms"><span class="eyebrow">Fase Preoperativa</span><p>Estructuración legal, formulación, negociación comercial, identidad. Gasto minimizado hasta tener luz verde negociada en los tres mercados.</p></div>
+      <div data-reveal style="--delay:640ms"><span class="eyebrow">Operación</span><p>Fase 1 activa maquila, inventario y estructura comercial recurrente. Fase 2 incorpora EE. UU. una vez validado el arranque.</p></div>
+    </div>
+    <p class="arq-footnote" data-reveal style="--delay:720ms">* Fase 1 = arranque operativo con Colombia y Puerto Rico · Fase 2 = incorporación de EE. UU. una vez validado.</p>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">07</span></div>
+  </section>
+
+  <!-- ───── SLIDE 8 : ECOSISTEMA ───── -->
+  <section class="slide light" data-slide="08" data-chapter="Ecosistema" data-theme="light" data-dense="true">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">08</span><span class="dot">·</span><span class="label">Ecosistema</span></div>
+    <div style="display:flex;flex-direction:column;gap:16px;margin-top:8px">
+      <h1 class="display" data-reveal style="--delay:140ms">Abastecimiento y <em>ruta</em> al mercado.</h1>
+    </div>
+    <div class="eco">
+      <div class="eco-grid">
+        <div class="eco-card" data-reveal style="--delay:260ms"><h4>Estados Unidos</h4><p>Mercado dividido en dos rutas: negociación con distribuidores afines a la categoría y entrada segmentada por estados y nichos de influencia cultural.</p></div>
+        <div class="eco-card" data-reveal style="--delay:340ms"><h4>Puerto Rico · Puente Cultural</h4><p>Despliegue donde la visibilidad del artista tiene su mayor nivel de conversión y legitimidad. Escala comercial manejable para validar antes de EE. UU.</p></div>
+      </div>
+      <div class="eco-base" data-reveal style="--delay:440ms">
+        <div class="e-lead">
+          <span class="eyebrow">Base Colombia</span>
+          <h4>Centro de gravedad productivo.</h4>
+          <p>Concentra maquila, empaque, coordinación regulatoria y estructura societaria.</p>
+        </div>
+        <div class="eco-specs">
+          <div class="eco-spec"><span class="label">Capacidad</span><span class="value">50M u/año</span></div>
+          <div class="eco-spec"><span class="label">Velocidad</span><span class="value">12.000 u/h</span></div>
+          <div class="eco-spec"><span class="label">Certificación</span><span class="value">ISO 22000 · 15 años</span></div>
+          <div class="eco-spec"><span class="label">Implicación</span><span class="value">sin CapEx industrial</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">08</span></div>
+  </section>
+
+  <!-- ───── SLIDE 9 : EL ARTISTA ───── -->
+  <section class="slide light" data-slide="09" data-chapter="El Artista" data-theme="light" data-dense="true">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">09</span><span class="dot">·</span><span class="label">El Artista</span></div>
+    <div class="art-head">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <h1 class="display" data-reveal style="--delay:140ms">El artista como <em>motor</em><br>activo de la marca.</h1>
+        <p class="subtitle" data-reveal style="--delay:240ms">Incentivos alineados vía equity. Ya no un endorsement pasivo con costo fijo por adelantado, sino un socio estratégico que participa del upside económico.</p>
+      </div>
+      <div class="art-role" data-reveal="right" style="--delay:340ms">
+        <div>
+          <span class="eyebrow" style="display:block;margin-bottom:6px">Nuestro Modelo</span>
+          <span class="r-label">Socio estratégico</span>
+        </div>
+        <span class="r-pct">· 25%</span>
+      </div>
+    </div>
+    <div class="art-attrs">
+      <div class="art-attr" data-reveal style="--delay:440ms"><span class="label">Aceleración</span><h4>Embajador publicitario activo.</h4><p>Campañas, contenido, eventos y activaciones. Visibilidad masiva, legitimidad cultural y apertura comercial.</p></div>
+      <div class="art-attr" data-reveal style="--delay:520ms"><span class="label">Protección Operativa</span><h4>No gestiona el día a día.</h4><p>Se subordina a la ejecución técnica del equipo gestor. Claridad sobre producto, estructura y despliegue de capital.</p></div>
+      <div class="art-attr" data-reveal style="--delay:600ms"><span class="label">Alineación Total</span><h4>Participa vía equity.</h4><p>Reduce el costo de adquisición de cliente y el costo de construcción de marca. Upside económico compartido.</p></div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">09</span></div>
+  </section>
+
+  <!-- ───── SLIDE 10 : CAP TABLE ───── -->
+  <section class="slide light" data-slide="10" data-chapter="Cap Table" data-theme="light" data-dense="true">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">11</span><span class="dot">·</span><span class="label">Cap Table</span></div>
+    <div class="cap-head">
+      <h1 class="display" data-reveal style="--delay:140ms">Estructura accionaria <em>fundacional</em>.</h1>
+      <p class="subtitle" data-reveal style="--delay:240ms">La composición del equity en la etapa de arranque, con una bolsa disponible de 15% reservada para incorporar nuevos socios estratégicos sin diluir al artista ni al equipo gestor.</p>
+    </div>
+    <div class="cap-bar" data-reveal="scale" style="--delay:340ms">
+      <div class="cap-seg"><span class="pct">25%</span><span class="name">Artista</span></div>
+      <div class="cap-seg"><span class="pct">50%</span><span class="name">Equipo Gestor</span></div>
+      <div class="cap-seg"><span class="pct">10%</span><span class="name">Panameños</span></div>
+      <div class="cap-seg"><span class="pct">15%</span><span class="name">Disponible</span></div>
+    </div>
+    <div class="cap-legend">
+      <div data-reveal style="--delay:420ms"><p><strong>Artista</strong>Embajador publicitario activo. Participación no diluible en Fase 1.</p></div>
+      <div data-reveal style="--delay:480ms"><p><strong>Equipo Gestor</strong>Desarrollo estratégico, producto, marca y capacidad comercial, financiera y operativa.</p></div>
+      <div data-reveal style="--delay:540ms"><p><strong>Panameños</strong>Socios estratégicos iniciales con participación estructural.</p></div>
+      <div data-reveal style="--delay:600ms"><p><strong>Disponible</strong>Bolsa de flexibilidad para nuevos socios estratégicos sin diluir a los fundadores.</p></div>
+    </div>
+    <div class="cap-note" data-reveal style="--delay:700ms">
+      <span class="eyebrow">Lógica de Protección</span>
+      <p>El 15% disponible absorbe la entrada de nuevo capital. Esto protege la alineación del artista y el equipo gestor, garantizando que no se desmotiven por dilución en la primera ronda y preservando los incentivos fundacionales.</p>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">10</span></div>
+  </section>
+
+  <!-- ───── SLIDE 11 : VALORACIÓN ───── -->
+  <section class="slide dark" data-slide="11" data-chapter="Valoración" data-theme="dark">
+    <div class="grain"></div>
+    <div class="mesh-1"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">12</span><span class="dot">·</span><span class="label">Valoración</span></div>
+    <div class="val">
+      <div class="val-head" data-reveal style="--delay:140ms">
+        <h1 class="display" style="font-size:clamp(28px,3.5vw,44px);font-weight:300">Marco económico de referencia.</h1>
+      </div>
+      <div class="val-hero" data-reveal="scale" style="--delay:220ms">
+        <span class="usd">USD</span><span class="numeric-count" data-count="2.30" data-decimals="2" data-duration="1600">0,00</span><span class="sup">M</span>
+      </div>
+      <div class="eyebrow" data-reveal style="--delay:340ms">Caso Base Referencial</div>
+      <div class="val-flow">
+        <div class="val-step" data-reveal style="--delay:440ms"><span class="n">01</span><span class="t">Visibilidad</span></div>
+        <div class="val-step" data-reveal style="--delay:500ms"><span class="n">02</span><span class="t">Distribución</span></div>
+        <div class="val-step" data-reveal style="--delay:560ms"><span class="n">03</span><span class="t">Volumen</span></div>
+        <div class="val-step last" data-reveal style="--delay:620ms"><span class="n">04</span><span class="t">Valor</span></div>
+      </div>
+      <div class="val-body">
+        <p data-reveal style="--delay:720ms">Representa la valoración de una compañía <em>estructurada legal y comercialmente</em>, lista para activar el arranque en tres mercados. No es la valoración de una operación ya madura.</p>
+        <p data-reveal style="--delay:780ms">El negocio no es simplemente vender té. Es <em>transformar visibilidad en distribución</em>, distribución en volumen, y volumen en valor corporativo escalable. El modelo financiero con escenarios está disponible para la fase de due diligence.</p>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">11</span></div>
+  </section>
+
+  <!-- ───── SLIDE 12 : VALOR POR PUNTO ───── -->
+  <section class="slide light" data-slide="12" data-chapter="Valor por Punto" data-theme="light">
+    <div class="mesh-cream"></div>
+    <div class="chapter" data-reveal style="--delay:60ms"><span class="num">13</span><span class="dot">·</span><span class="label">Valor por Punto</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+      <h1 class="display" data-reveal style="--delay:140ms">El peso de <em>cada</em> punto.</h1>
+    </div>
+    <div class="vpp-hero">
+      <div class="vpp-lead">
+        <span class="eyebrow" data-reveal style="--delay:240ms">Por cada 1% de participación</span>
+        <div class="vpp-big" data-reveal="scale" style="--delay:320ms">
+          <span class="usd">USD</span><span class="numeric-count" data-count="23" data-decimals="0" data-duration="1600">0</span><span class="k">k</span>
+        </div>
+        <p data-reveal style="--delay:420ms">Valoración fundacional: USD 2,30M. Cada punto equivale a USD 23k como precio de referencia para la incorporación de nuevos socios estratégicos.</p>
+      </div>
+      <div class="vpp-right">
+        <small data-reveal style="--delay:440ms">Ejemplos de inversión</small>
+        <div class="vpp-example" data-reveal style="--delay:500ms"><span class="pct">5%</span><span class="eq">=</span><span class="val">USD 115k</span></div>
+        <div class="vpp-example" data-reveal style="--delay:560ms"><span class="pct">10%</span><span class="eq">=</span><span class="val">USD 230k</span></div>
+        <div class="vpp-example" data-reveal style="--delay:620ms"><span class="pct">15%</span><span class="eq">=</span><span class="val">USD 345k</span></div>
+      </div>
+    </div>
+    <div class="footer-stamp"><span>Thea · Confidencial · Marzo 2026</span><span class="page">12</span></div>
+  </section>
+
+
+  <!-- ───── SLIDE 13 : GRACIAS (CLOSING BOOKEND) ───── -->
+  <section class="slide dark gracias" data-slide="13" data-chapter="Gracias" data-theme="dark">
+    <div class="grain"></div>
+    <div class="mesh-1"></div>
+    <div class="meta-top">
+      <span>Marzo 2026</span>
+      <span>Confidencial</span>
+    </div>
+    <div class="hero">
+      <h1>Gracias.</h1>
+      <span class="tag">Estructurado para escalar</span>
+    </div>
+    <div class="signoff">
+      <div class="brandmark">
+        <img src="data:image/png;base64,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" alt="Thea">
+      </div>
+      <div class="meta-closing">
+        <strong>Thea</strong>
+        Memorando de<br>inversión · Marzo 2026
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================================================ LOGIC -->
+<script>
+(function(){
+  const deck = document.getElementById('deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  const rail = document.getElementById('rail');
+  const progressFill = document.getElementById('progress-fill');
+  const current = document.getElementById('slide-current');
+  const total = document.getElementById('slide-total');
+
+  total.textContent = String(slides.length).padStart(2,'0');
+
+  // Build rail
+  slides.forEach((s,i)=>{
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Ir a la sección ${i+1}: ${s.dataset.chapter}`);
+    const label = document.createElement('span');
+    label.className='rail-label';
+    label.textContent = String(i+1).padStart(2,'0') + ' · ' + s.dataset.chapter;
+    b.appendChild(label);
+    b.addEventListener('click',()=>s.scrollIntoView({behavior:'smooth'}));
+    rail.appendChild(b);
+  });
+
+  const railButtons = [...rail.querySelectorAll('button')];
+
+  // Intersection observer — trigger reveals + progress + rail
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting && entry.intersectionRatio > .5){
+        entry.target.classList.add('in-view');
+        const idx = slides.indexOf(entry.target);
+        const n = idx+1;
+        current.textContent = String(n).padStart(2,'0');
+        railButtons.forEach((b,i)=> b.dataset.active = (i===idx));
+        progressFill.style.transform = `scaleX(${n/slides.length})`;
+        // Trigger numeric counters on this slide
+        entry.target.querySelectorAll('.numeric-count[data-count]').forEach(el=>{
+          if(el.dataset.animated) return;
+          el.dataset.animated = '1';
+          const end = parseFloat(el.dataset.count);
+          const dec = parseInt(el.dataset.decimals||'0',10);
+          const dur = parseInt(el.dataset.duration||'1200',10);
+          const t0 = performance.now();
+          const step = (t)=>{
+            const p = Math.min(1,(t-t0)/dur);
+            const eased = 1 - Math.pow(1-p, 3);
+            const v = end*eased;
+            el.textContent = dec>0 ? v.toFixed(dec).replace('.',',') : Math.round(v).toLocaleString('es-CO');
+            if(p<1) requestAnimationFrame(step);
+            else el.textContent = dec>0 ? end.toFixed(dec).replace('.',',') : end.toLocaleString('es-CO');
+          };
+          requestAnimationFrame(step);
+        });
+      }
+    });
+  }, {root:deck, threshold:[0, .5, 1]});
+  slides.forEach(s=>io.observe(s));
+
+  // Keyboard navigation
+  let currentIdx = 0;
+  const go = (idx)=>{
+    idx = Math.max(0, Math.min(slides.length-1, idx));
+    slides[idx].scrollIntoView({behavior:'smooth'});
+    currentIdx = idx;
+  };
+  // Find current slide by scroll position
+  const findCurrent = ()=>{
+    const st = deck.scrollTop;
+    const h = window.innerHeight;
+    return Math.round(st/h);
+  };
+  window.addEventListener('keydown',(e)=>{
+    const idx = findCurrent();
+    if(['ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(idx+1); }
+    else if(['ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(idx-1); }
+    else if(e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if(e.key === 'End'){ e.preventDefault(); go(slides.length-1); }
+  });
+
+  // Wheel fallback (for browsers without snap support - though modern browsers all have it)
+  // We rely on CSS snap; no manual wheel handler to avoid double-jumps.
+})();
+</script>
+
+</body>
+</html>
